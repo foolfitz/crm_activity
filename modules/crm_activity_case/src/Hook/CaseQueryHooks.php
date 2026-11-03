@@ -51,7 +51,14 @@ final class CaseQueryHooks {
       }
       if ($table['table'] === 'crm_case') {
         $found = TRUE;
-        $this->apply($query, $alias);
+        if (in_array($table['join type'] ?? NULL, ['LEFT', 'LEFT OUTER'], TRUE)) {
+          $query->condition($query->orConditionGroup()
+            ->isNull("$alias.id")
+            ->condition("$alias.id", $this->visibleCases(), 'IN'));
+        }
+        else {
+          $this->apply($query, $alias);
+        }
       }
       if ($table['table'] === 'crm_case_activity') {
         $found = TRUE;
