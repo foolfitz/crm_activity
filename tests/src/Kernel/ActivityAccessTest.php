@@ -48,6 +48,12 @@ class ActivityAccessTest extends ActivityKernelTestBase {
       $this->assertFalse($activity->access('view', $reader));
       $this->assertFalse($activity->access('view label', $reader));
     }
+    $query = $this->container->get('database')->select('crm_activity', 'private_activity');
+    $query->fields('private_activity', ['id'])->condition('private_activity.id', $hidden[0]->id());
+    $alias = $query->innerJoin('crm_activity', 'public_activity', '%alias.id = :public_id', [':public_id' => $visible->id()]);
+    $query->addField($alias, 'subject');
+    $query->addTag('crm_activity_access');
+    $this->assertSame([], $query->execute()->fetchAll());
     $this->assertTrue($visible->access('view label', $reader));
     $this->assertFalse($visible->access('update', $reader));
     $this->assertFalse($visible->access('view revision', $reader));

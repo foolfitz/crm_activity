@@ -35,7 +35,7 @@ final class ActivityQueryAccessHooks {
     if (!$query instanceof SelectInterface) {
       return;
     }
-    $base = NULL;
+    $bases = [];
     foreach ($query->getTables() as $alias => $table) {
       if ($table['table'] === 'crm_activity_revision') {
         // Revision browsing has no access contract in this release.
@@ -43,14 +43,23 @@ final class ActivityQueryAccessHooks {
         return;
       }
       if ($table['table'] === 'crm_activity') {
-        $base = $alias;
+        $bases[] = $alias;
       }
     }
-    if ($base === NULL) {
+    if (!$bases) {
       // A malformed tagged query must never silently expose activity data.
       $query->where('1 = 0');
       return;
     }
+    foreach ($bases as $base) {
+      $this->apply($query, $base);
+    }
+  }
+
+  /**
+   * Restricts one activity table, including aliases added by relationships.
+   */
+  private function apply(SelectInterface $query, string $base): void {
     if (!$this->currentUser->hasPermission('administer crm') && !$this->currentUser->hasPermission('view any crm activity')) {
       $allowed = [];
       foreach (array_keys($this->bundleInfo->getBundleInfo('crm_activity')) as $bundle) {
