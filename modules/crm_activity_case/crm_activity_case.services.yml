@@ -9,3 +9,5 @@ services:
     arguments: ['@entity_type.manager', '@database']
   Drupal\crm_activity_case\Hook\CaseTransitionHooks:
     arguments: ['@Drupal\crm_activity_case\Service\TransitionRecorder']
+  Drupal\crm_activity_case\Hook\CaseNavigationHooks:
+    arguments: ['@module_handler', '@current_route_match']
