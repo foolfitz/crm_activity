@@ -1,0 +1,9 @@
+name: CRM Activity Case
+type: module
+description: 'Connects CRM activities to cases with participant access and transactional transition records.'
+package: CRM
+core_version_requirement: ^11.3
+lifecycle: experimental
+dependencies:
+  - crm_activity:crm_activity
+  - crm_case:crm_case
