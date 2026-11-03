@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\crm_activity\Kernel;
 
 use Drupal\views\Views;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\field\Entity\FieldConfig;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -63,6 +65,79 @@ class ActivityViewsTest extends ActivityKernelTestBase {
     $this->assertViewIds($expected);
     $mapping->delete();
     $this->assertViewIds([]);
+  }
+
+  /**
+   * Protects activity fields in Views whose base entity is a contact.
+   */
+  public function testActivityRelationshipAccess(): void {
+    FieldStorageConfig::create([
+      'entity_type' => 'crm_contact',
+      'field_name' => 'field_activity_link',
+      'type' => 'entity_reference',
+      'settings' => ['target_type' => 'crm_activity'],
+    ])->save();
+    FieldConfig::create([
+      'entity_type' => 'crm_contact',
+      'bundle' => 'person',
+      'field_name' => 'field_activity_link',
+      'label' => 'Activity',
+    ])->save();
+    $visible = $this->activity();
+    $visible->save();
+    $hidden = $this->activity(['targets' => [$this->contact('organization')->id()]]);
+    $hidden->save();
+    $expected = [];
+    foreach ([$visible, $hidden] as $activity) {
+      $contact = $this->contact();
+      $contact->set('field_activity_link', $activity->id())->save();
+      if ($activity === $visible) {
+        $expected[] = (int) $contact->id();
+      }
+    }
+    $this->setCurrentUser($this->createUser(['view any crm activity', 'view any person crm contact']));
+    /** @var \Drupal\views\ViewEntityInterface $definition */
+    $definition = $this->entityTypeManager->getStorage('view')->create([
+      'id' => 'contact_activity_relationship',
+      'label' => 'Contact activity relationship',
+      'base_table' => 'crm_contact',
+      'base_field' => 'id',
+      'display' => [
+        'default' => [
+          'id' => 'default',
+          'display_plugin' => 'default',
+          'display_options' => [
+            'relationships' => [
+              'field_activity_link' => [
+                'id' => 'field_activity_link',
+                'table' => 'crm_contact__field_activity_link',
+                'field' => 'field_activity_link',
+                'plugin_id' => 'standard',
+                'required' => TRUE,
+              ],
+            ],
+            'fields' => [
+              'subject' => [
+                'id' => 'subject',
+                'table' => 'crm_activity',
+                'field' => 'subject',
+                'plugin_id' => 'field',
+                'entity_type' => 'crm_activity',
+                'entity_field' => 'subject',
+                'relationship' => 'field_activity_link',
+              ],
+            ],
+            'cache' => ['type' => 'tag'],
+          ],
+        ],
+      ],
+    ]);
+    $definition->save();
+    $view = $definition->getExecutable();
+    $view->execute();
+    $ids = array_map(static fn($row) => (int) $row->_entity->id(), $view->result);
+    $this->assertSame($expected, $ids);
+    $this->assertSame('none', $view->display_handler->getOption('cache')['type']);
   }
 
   /**
