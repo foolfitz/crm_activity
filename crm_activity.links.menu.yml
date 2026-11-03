@@ -3,10 +3,10 @@ entity.crm_activity_type.collection:
   route_name: entity.crm_activity_type.collection
   parent: crm.admin_structure
 entity.crm_activity_status.collection:
-  title: 'Activity statuss'
+  title: 'Activity statuses'
   route_name: entity.crm_activity_status.collection
   parent: crm.admin_structure
 entity.crm_activity_medium.collection:
-  title: 'Activity mediums'
+  title: 'Activity media'
   route_name: entity.crm_activity_medium.collection
   parent: crm.admin_structure

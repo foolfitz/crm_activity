@@ -9,7 +9,7 @@ use Drupal\Core\Entity\Attribute\ConfigEntityType;
 use Drupal\Core\Entity\EntityDeleteForm;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityStorageException;
-use Drupal\Core\Entity\Routing\AdminHtmlRouteProvider;
+use Drupal\crm_activity\Routing\ClassificationHtmlRouteProvider;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\crm_activity\Access\ClassificationAccessControlHandler;
 use Drupal\crm_activity\Form\ClassificationForm;
@@ -30,7 +30,7 @@ use Drupal\crm_activity\ListBuilder\ClassificationListBuilder;
       'edit' => ClassificationForm::class,
       'delete' => EntityDeleteForm::class,
     ],
-    'route_provider' => ['html' => AdminHtmlRouteProvider::class],
+    'route_provider' => ['html' => ClassificationHtmlRouteProvider::class],
   ],
   admin_permission: 'administer crm activity',
   config_prefix: 'status',

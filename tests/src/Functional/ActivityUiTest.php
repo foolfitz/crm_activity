@@ -124,4 +124,27 @@ class ActivityUiTest extends BrowserTestBase {
     $this->assertSession()->statusCodeEquals(200);
   }
 
+  /**
+   * Tests CRM administrator routes and contact tabs with Navigation enabled.
+   */
+  public function testNavigationAndAdminRoutes(): void {
+    $this->container->get('module_installer')->install(['navigation']);
+    $this->drupalPlaceBlock('local_tasks_block');
+    $this->drupalLogin($this->drupalCreateUser(['access navigation', 'administer crm']));
+    $person = $this->container->get('entity_type.manager')->getStorage('crm_contact')->create([
+      'type' => 'person',
+      'full_name' => ['given' => 'Navigation', 'family' => 'Example'],
+    ]);
+    $person->save();
+    foreach (['activity-types', 'activity-statuses', 'activity-media'] as $path) {
+      $this->drupalGet('admin/structure/crm/' . $path);
+      $this->assertSession()->statusCodeEquals(200);
+    }
+    $this->drupalGet('crm/contact/' . $person->id() . '/activity');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->elementExists('css', '.admin-toolbar');
+    $this->assertSession()->linkByHrefExists('/crm/activity');
+    $this->assertSession()->elementExists('css', 'a[data-drupal-link-system-path="crm/contact/' . $person->id() . '/activity"]');
+  }
+
 }
