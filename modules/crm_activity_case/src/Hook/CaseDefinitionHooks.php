@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\crm_activity_case\Hook;
 
+use Drupal\crm_activity_case\Routing\CaseHtmlRouteProvider;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Session\AccountInterface;
@@ -23,6 +24,9 @@ final class CaseDefinitionHooks {
   public function alter(array &$types): void {
     $types['crm_case']->setHandlerClass('access', CaseAccessControlHandler::class);
     $types['crm_case']->setHandlerClass('list_builder', CaseListBuilder::class);
+    $providers = $types['crm_case']->getRouteProviderClasses();
+    $providers['html'] = CaseHtmlRouteProvider::class;
+    $types['crm_case']->setHandlerClass('route_provider', $providers);
     $types['crm_case']->set('render_cache', FALSE);
     $types['crm_case']->set('show_revision_ui', FALSE);
   }
