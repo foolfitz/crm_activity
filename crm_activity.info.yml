@@ -1,0 +1,11 @@
+name: CRM Activity
+type: module
+description: 'Record interactions and tasks involving CRM contacts.'
+package: CRM
+core_version_requirement: ^11.3
+lifecycle: experimental
+dependencies:
+  - crm:crm
+  - drupal:datetime
+  - drupal:options
+  - drupal:text
