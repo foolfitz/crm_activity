@@ -33,7 +33,8 @@ final class CaseTransitionHooks {
    */
   #[Hook('crm_activity_access')]
   public function access(ActivityInterface $activity, string $operation): AccessResult {
-    return AccessResult::forbiddenIf($activity->bundle() === 'case_transition' && !in_array($operation, ['view', 'view label'], TRUE))
+    $read = in_array($operation, ['view', 'view label'], TRUE);
+    return AccessResult::forbiddenIf($activity->bundle() === 'case_transition' && !$read)
       ->addCacheableDependency($activity);
   }
 

@@ -22,7 +22,7 @@ class CaseTransitionTest extends CaseKernelTestBase {
   protected static $modules = ['crm_activity_case_test'];
 
   /**
-   * Tests deferred recording, chained transitions, authorship, and deduplication.
+   * Tests deferred recording, chained transitions, authorship, and identity.
    */
   public function testCommittedTransitions(): void {
     $case = $this->caseEntity();

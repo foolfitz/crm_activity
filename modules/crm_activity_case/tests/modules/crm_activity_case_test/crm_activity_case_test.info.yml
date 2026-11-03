@@ -1,4 +1,5 @@
 name: CRM Activity Case transaction tests
+description: 'Injects case storage failures for transaction tests.'
 type: module
 package: Testing
 core_version_requirement: ^11.3

@@ -103,7 +103,7 @@ final class TransitionRecorder {
       ])->execute();
     }
     // Keep staged data: a later hook or outer transaction may still roll back.
-    // WeakMap releases it with the case object; persisted IDs prevent duplicates.
+    // WeakMap releases it with the case; persisted IDs prevent duplicates.
   }
 
 }

@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 class CaseReferenceTest extends CaseKernelTestBase {
 
   /**
-   * Tests case restrictions supplement participant access and survive revisions.
+   * Tests case restrictions supplement participant access across revisions.
    */
   public function testReferences(): void {
     $case = $this->caseEntity();
