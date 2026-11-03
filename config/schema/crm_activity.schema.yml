@@ -50,3 +50,10 @@ field.widget.settings.crm_activity_participant_autocomplete:
 field.formatter.settings.crm_activity_participant_label:
   type: field.formatter.settings.entity_reference_label
   label: 'Activity participant label settings'
+
+views.filter.crm_activity_status_category:
+  type: views.filter.in_operator
+  label: 'Activity status category filter'
+views.filter.crm_activity_current_assignee:
+  type: views.filter.boolean
+  label: 'Current contact assignment filter'

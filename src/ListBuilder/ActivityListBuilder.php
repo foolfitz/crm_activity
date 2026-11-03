@@ -7,6 +7,8 @@ namespace Drupal\crm_activity\ListBuilder;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityListBuilder;
 use Drupal\Core\Entity\Query\QueryInterface;
+use Drupal\Core\Url;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 /**
  * Lists readable activities, optionally scoped to a contact.
@@ -79,6 +81,23 @@ class ActivityListBuilder extends EntityListBuilder {
    */
   public function render(): array {
     $build = parent::render();
+    if ($this->moduleHandler()->moduleExists('views')) {
+      $url = Url::fromRoute('view.crm_activity_my_open.page');
+      // Site builders can remove the optional View or disable its page.
+      try {
+        if ($url->access()) {
+          $build['my_open'] = [
+            '#type' => 'link',
+            '#title' => $this->t('My open activities'),
+            '#url' => $url,
+            '#weight' => -10,
+          ];
+        }
+      }
+      catch (RouteNotFoundException) {
+        // No link is needed when the optional page does not exist.
+      }
+    }
     $build['#cache'] = [
       'contexts' => ['user', 'user.permissions', 'url.path', 'url.query_args:page'],
       'tags' => ['crm_activity_list', 'crm_contact_list', 'crm_user_contact_mapping_list'],

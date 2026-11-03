@@ -3,3 +3,5 @@ services:
     arguments: ['@database', '@current_user', '@entity_type.bundle.info', '@crm.contact_access_query_alter']
   Drupal\crm_activity\Hook\ActivityNavigationHooks:
     arguments: ['@module_handler', '@current_route_match']
+  Drupal\crm_activity\Hook\ActivityViewsHooks:
+    arguments: ['@config.installer', '@extension.list.module']

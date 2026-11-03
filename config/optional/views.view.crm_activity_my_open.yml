@@ -1,0 +1,117 @@
+langcode: en
+status: true
+dependencies:
+  module:
+  - crm_activity
+  - datetime
+  - user
+  - views
+id: crm_activity_my_open
+label: My open activities
+module: views
+description: Incomplete activities assigned to the current user’s CRM contact.
+tag: CRM
+base_table: crm_activity
+base_field: id
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: My open activities
+      access:
+        type: perm
+        options:
+          perm: view any crm activity
+      cache:
+        type: none
+        options: {}
+      query:
+        type: views_query
+        options:
+          disable_sql_rewrite: false
+      pager:
+        type: full
+        options:
+          items_per_page: 25
+      style:
+        type: table
+      row:
+        type: fields
+      fields:
+        subject:
+          id: subject
+          table: crm_activity
+          field: subject
+          plugin_id: field
+          entity_type: crm_activity
+          entity_field: subject
+          label: Subject
+          type: string
+          settings:
+            link_to_entity: true
+        activity_date:
+          id: activity_date
+          table: crm_activity
+          field: activity_date
+          plugin_id: field
+          entity_type: crm_activity
+          entity_field: activity_date
+          label: Date
+          type: datetime_default
+          settings: {}
+        status:
+          id: status
+          table: crm_activity
+          field: status
+          plugin_id: field
+          entity_type: crm_activity
+          entity_field: status
+          label: Status
+          type: entity_reference_label
+          settings:
+            link: false
+      filters:
+        status_category:
+          id: status_category
+          table: crm_activity
+          field: status_category
+          plugin_id: crm_activity_status_category
+          operator: in
+          value:
+            incomplete: incomplete
+        current_assignee:
+          id: current_assignee
+          table: crm_activity
+          field: current_assignee
+          plugin_id: crm_activity_current_assignee
+          value: '1'
+      sorts:
+        activity_date:
+          id: activity_date
+          table: crm_activity
+          field: activity_date
+          plugin_id: date
+          entity_type: crm_activity
+          entity_field: activity_date
+          order: ASC
+        id:
+          id: id
+          table: crm_activity
+          field: id
+          plugin_id: standard
+          entity_type: crm_activity
+          entity_field: id
+          order: ASC
+  page:
+    id: page
+    display_title: Page
+    display_plugin: page
+    position: 1
+    display_options:
+      path: crm/activity/my-open
+      menu:
+        type: none
+        title: My open activities

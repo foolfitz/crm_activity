@@ -14,6 +14,7 @@ use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\crm_activity\Access\ActivityAccessControlHandler;
+use Drupal\crm_activity\ActivityViewsData;
 use Drupal\crm_activity\Storage\ActivityStorageSchema;
 use Drupal\crm_activity\Form\ActivityForm;
 use Drupal\crm_activity\ListBuilder\ActivityListBuilder;
@@ -31,6 +32,7 @@ use Drupal\crm_activity\Routing\ActivityHtmlRouteProvider;
   bundle_label: new TranslatableMarkup('Activity type'),
   handlers: [
     'access' => ActivityAccessControlHandler::class,
+    'views_data' => ActivityViewsData::class,
     'view_builder' => EntityViewBuilder::class,
     'list_builder' => ActivityListBuilder::class,
     'form' => ['default' => ActivityForm::class, 'delete' => ContentEntityDeleteForm::class],
