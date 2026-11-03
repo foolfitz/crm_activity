@@ -28,7 +28,8 @@ crm_activity.status.*:
       type: string
       label: 'Category'
       constraints:
-        Choice: [incomplete, completed, cancelled]
+        Choice:
+          choices: [incomplete, completed, cancelled]
 crm_activity.medium.*:
   type: config_entity
   label: 'Activity medium'
