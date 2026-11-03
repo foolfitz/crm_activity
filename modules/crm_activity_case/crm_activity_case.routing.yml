@@ -1,0 +1,11 @@
+crm_activity_case.timeline:
+  path: '/crm/case/{crm_case}/activity'
+  defaults:
+    _controller: '\Drupal\crm_activity_case\Controller\CaseActivityController::casePage'
+    _title: 'Activities'
+  requirements:
+    _custom_access: '\Drupal\crm_activity_case\Controller\CaseActivityController::caseAccess'
+  options:
+    parameters:
+      crm_case:
+        type: entity:crm_case

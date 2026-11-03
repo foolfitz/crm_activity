@@ -1,0 +1,5 @@
+crm_activity_case.timeline:
+  title: 'Activities'
+  route_name: crm_activity_case.timeline
+  base_route: entity.crm_case.canonical
+  weight: 15

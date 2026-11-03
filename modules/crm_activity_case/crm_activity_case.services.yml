@@ -1,3 +1,7 @@
 services:
   Drupal\crm_activity_case\Hook\CaseQueryHooks:
     arguments: ['@database', '@current_user', '@crm.contact_access_query_alter']
+  Drupal\crm_activity_case\Hook\CaseReferenceRetention:
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: module_install.uninstall_validator }

@@ -67,6 +67,22 @@ final class CaseQueryHooks {
   }
 
   /**
+   * Implements hook_query_crm_activity_access_alter().
+   */
+  #[Hook('query_crm_activity_access_alter')]
+  public function activityAlter(AlterableInterface $query): void {
+    if ($query instanceof SelectInterface) {
+      foreach ($query->getTables() as $alias => $table) {
+        if ($table['table'] === 'crm_activity') {
+          $query->condition($query->orConditionGroup()
+            ->isNull("$alias.case")
+            ->condition("$alias.case", $this->visibleCases(), 'IN'));
+        }
+      }
+    }
+  }
+
+  /**
    * Applies permissions and contact visibility to one case table alias.
    */
   private function apply(SelectInterface $query, string $alias): void {
