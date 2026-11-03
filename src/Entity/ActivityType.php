@@ -42,7 +42,7 @@ use Drupal\crm_activity\ListBuilder\ClassificationListBuilder;
   ],
   config_export: ['id', 'label', 'description'],
 )]
-class ActivityType extends ConfigEntityBundleBase {
+class ActivityType extends ConfigEntityBundleBase implements ClassificationInterface {
 
   use ClassificationTrait;
 

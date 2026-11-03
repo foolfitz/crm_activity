@@ -55,6 +55,7 @@ trait ClassificationTrait {
    * {@inheritdoc}
    */
   public static function preDelete(EntityStorageInterface $storage, array $entities): void {
+    /** @var \Drupal\crm_activity\Entity\ClassificationInterface $entity */
     foreach ($entities as $entity) {
       if ($entity->isUsed()) {
         throw new EntityStorageException('Activity classifications in use cannot be deleted.');

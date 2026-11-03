@@ -14,6 +14,13 @@ use Drupal\crm_activity\Entity\ActivityStatus;
 class ClassificationForm extends EntityForm {
 
   /**
+   * The classification being edited.
+   *
+   * @var \Drupal\crm_activity\Entity\ClassificationInterface
+   */
+  protected $entity;
+
+  /**
    * {@inheritdoc}
    */
   public function form(array $form, FormStateInterface $form_state) {

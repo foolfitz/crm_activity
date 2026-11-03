@@ -41,7 +41,7 @@ use Drupal\crm_activity\ListBuilder\ClassificationListBuilder;
   ],
   config_export: ['id', 'label', 'description', 'category'],
 )]
-class ActivityStatus extends ConfigEntityBase {
+class ActivityStatus extends ConfigEntityBase implements ClassificationInterface {
 
   use ClassificationTrait;
 

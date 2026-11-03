@@ -8,6 +8,7 @@ use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Entity\EntityAccessControlHandler;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\crm_activity\Entity\ClassificationInterface;
 
 /**
  * Protects classifications and prevents deletion of referenced settings.
@@ -21,10 +22,11 @@ class ClassificationAccessControlHandler extends EntityAccessControlHandler {
     if ($operation === 'view' || $operation === 'view label') {
       return AccessResult::allowed();
     }
-    if ($operation === 'delete' && $entity->isUsed()) {
+    if ($operation === 'delete' && $entity instanceof ClassificationInterface && $entity->isUsed()) {
       return AccessResult::forbidden()->addCacheTags(['crm_activity_list']);
     }
-    return AccessResult::allowedIfHasPermissions($account, ['administer crm activity', 'administer crm'], 'OR');
+    return AccessResult::allowedIfHasPermissions($account, ['administer crm activity', 'administer crm'], 'OR')
+      ->addCacheTags(['crm_activity_list']);
   }
 
   /**
