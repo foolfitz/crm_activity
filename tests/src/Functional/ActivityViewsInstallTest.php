@@ -39,6 +39,43 @@ class ActivityViewsInstallTest extends BrowserTestBase {
     $this->drupalGet('crm/activity/my-open');
     $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->pageTextContains('My open activities');
+    $manager = $this->container->get('entity_type.manager');
+    $users = [];
+    foreach (['Alice', 'Bob'] as $name) {
+      $user = $this->drupalCreateUser(['view any crm activity', 'view any crm contact']);
+      $users[$name] = $user;
+      $contact = $manager->getStorage('crm_contact')->create([
+        'type' => 'person',
+        'full_name' => ['given' => $name, 'family' => 'Example'],
+      ]);
+      $contact->save();
+      $manager->getStorage('crm_user_contact_mapping')->create([
+        'user' => $user->id(),
+        'crm_contact' => $contact->id(),
+      ])->save();
+      $manager->getStorage('crm_activity')->create([
+        'type' => 'task',
+        'subject' => $name . ' private task',
+        'activity_date' => '2026-11-04T01:00:00',
+        'targets' => [$contact->id()],
+        'assignees' => [$contact->id()],
+      ])->save();
+    }
+    // A site builder's cache setting must not cache permission-sensitive rows.
+    /** @var \Drupal\views\ViewEntityInterface $view */
+    $view = $manager->getStorage('view')->load('crm_activity_my_open');
+    $display = $view->get('display');
+    $display['default']['display_options']['cache'] = ['type' => 'tag', 'options' => []];
+    $view->set('display', $display)->save();
+    foreach ($users as $name => $user) {
+      $this->drupalLogin($user);
+      $this->drupalGet('crm/activity/my-open');
+      $this->assertSession()->statusCodeEquals(200);
+      $this->assertSession()->pageTextContains($name . ' private task');
+      $other = $name === 'Alice' ? 'Bob' : 'Alice';
+      $this->assertSession()->pageTextNotContains($other . ' private task');
+    }
+
   }
 
   /**
