@@ -1,0 +1,15 @@
+entity.crm_activity_type.add_form:
+  title: 'Add activity type'
+  route_name: entity.crm_activity_type.add_form
+  appears_on:
+    - entity.crm_activity_type.collection
+entity.crm_activity_status.add_form:
+  title: 'Add activity status'
+  route_name: entity.crm_activity_status.add_form
+  appears_on:
+    - entity.crm_activity_status.collection
+entity.crm_activity_medium.add_form:
+  title: 'Add activity medium'
+  route_name: entity.crm_activity_medium.add_form
+  appears_on:
+    - entity.crm_activity_medium.collection

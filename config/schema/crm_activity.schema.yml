@@ -1,0 +1,44 @@
+crm_activity.type.*:
+  type: config_entity
+  label: 'Activity type'
+  mapping:
+    id:
+      type: string
+      label: 'Machine name'
+    label:
+      type: label
+      label: 'Label'
+    description:
+      type: text
+      label: 'Description'
+crm_activity.status.*:
+  type: config_entity
+  label: 'Activity status'
+  mapping:
+    id:
+      type: string
+      label: 'Machine name'
+    label:
+      type: label
+      label: 'Label'
+    description:
+      type: text
+      label: 'Description'
+    category:
+      type: string
+      label: 'Category'
+      constraints:
+        Choice: [incomplete, completed, cancelled]
+crm_activity.medium.*:
+  type: config_entity
+  label: 'Activity medium'
+  mapping:
+    id:
+      type: string
+      label: 'Machine name'
+    label:
+      type: label
+      label: 'Label'
+    description:
+      type: text
+      label: 'Description'

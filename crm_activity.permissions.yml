@@ -1,0 +1,3 @@
+administer crm activity:
+  title: 'Administer CRM activity settings'
+  restrict access: true

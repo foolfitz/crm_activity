@@ -1,0 +1,12 @@
+entity.crm_activity_type.collection:
+  title: 'Activity types'
+  route_name: entity.crm_activity_type.collection
+  parent: crm.admin_structure
+entity.crm_activity_status.collection:
+  title: 'Activity statuss'
+  route_name: entity.crm_activity_status.collection
+  parent: crm.admin_structure
+entity.crm_activity_medium.collection:
+  title: 'Activity mediums'
+  route_name: entity.crm_activity_medium.collection
+  parent: crm.admin_structure
