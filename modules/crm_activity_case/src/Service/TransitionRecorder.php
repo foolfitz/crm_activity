@@ -39,6 +39,7 @@ final class TransitionRecorder {
     $pending = $this->pending[$case] ?? [];
     $pending[(int) $log->id()] = [
       'revision' => $case->getRevisionId(),
+      'uuid' => $log->uuid(),
       'from' => $log->get('from_state')->value,
       'to' => $log->get('to_state')->value,
       'uid' => $log->get('uid')->target_id,
@@ -63,6 +64,14 @@ final class TransitionRecorder {
     $pending = array_diff_key($pending, array_flip($existing));
     if (!$pending) {
       return;
+    }
+    $logs = $this->database->select('crm_case_activity', 'log')
+      ->fields('log', ['id', 'uuid'])->condition('id', array_keys($pending), 'IN')
+      ->condition('case_id', $case->id())->execute()->fetchAllKeyed();
+    foreach ($pending as $log_id => $log) {
+      if (($logs[$log_id] ?? NULL) !== $log['uuid']) {
+        throw new EntityStorageException('The original transition log no longer exists. Reload and retry.');
+      }
     }
     /** @var \Drupal\crm_case\Entity\CrmCaseInterface|null $original */
     $original = $case->getOriginal();

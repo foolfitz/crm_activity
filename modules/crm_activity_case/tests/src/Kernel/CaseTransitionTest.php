@@ -126,4 +126,38 @@ class CaseTransitionTest extends CaseKernelTestBase {
     $this->assertEquals(0, $this->activities()->getQuery()->accessCheck(FALSE)->condition('case', $stale->id())->count()->execute());
   }
 
+  /**
+   * Tests abandoned events and rolled-back logs cannot be replayed by guessing.
+   */
+  public function testAbandonedAndMissingLogs(): void {
+    $actor = $this->createUser(['administer crm']);
+    $workflow = $this->container->get('crm_case.workflow_manager');
+    $case = $this->caseEntity();
+    $workflow->applyTransition($case, 'open', $actor);
+    $storage = $this->entityTypeManager->getStorage('crm_case');
+    /** @var \Drupal\crm_case\Entity\CrmCaseInterface $fresh */
+    $fresh = $storage->loadUnchanged($case->id());
+    $fresh->set('label', 'Unrelated edit')->save();
+    $this->assertEquals(0, $this->activities()->getQuery()->accessCheck(FALSE)->count()->execute());
+    $workflow->applyTransition($fresh, 'open', $actor);
+    $fresh->save();
+    $this->assertEquals(1, $this->activities()->getQuery()->accessCheck(FALSE)->count()->execute());
+
+    $another = $this->caseEntity();
+    $database = $this->container->get('database');
+    $transaction = $database->startTransaction();
+    $workflow->applyTransition($another, 'open', $actor);
+    $another->save();
+    $transaction->rollBack();
+    $storage->resetCache();
+    try {
+      $another->save();
+      $this->fail('A log rolled back with its transaction cannot be reused.');
+    }
+    catch (EntityStorageException $exception) {
+      $this->assertStringContainsString('log no longer exists', $exception->getMessage());
+    }
+    $this->assertEquals(0, $this->activities()->getQuery()->accessCheck(FALSE)->condition('case', $another->id())->count()->execute());
+  }
+
 }
