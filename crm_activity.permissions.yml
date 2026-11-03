@@ -1,3 +1,13 @@
 administer crm activity:
   title: 'Administer CRM activity settings'
   restrict access: true
+view any crm activity:
+  title: 'View activities involving visible contacts'
+create crm activity:
+  title: 'Create activities involving visible contacts'
+edit any crm activity:
+  title: 'Edit activities involving visible contacts'
+delete any crm activity:
+  title: 'Delete activities involving visible contacts'
+permission_callbacks:
+  - Drupal\crm_activity\Permission\ActivityPermissions::permissions

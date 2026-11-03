@@ -11,6 +11,7 @@ use Drupal\Core\Entity\RevisionableContentEntityBase;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\crm_activity\Access\ActivityAccessControlHandler;
 use Drupal\crm_activity\Storage\ActivityStorageSchema;
 
 /**
@@ -24,8 +25,12 @@ use Drupal\crm_activity\Storage\ActivityStorageSchema;
   label_plural: new TranslatableMarkup('activities'),
   bundle_label: new TranslatableMarkup('Activity type'),
   handlers: [
+    'access' => ActivityAccessControlHandler::class,
     'storage_schema' => ActivityStorageSchema::class,
   ],
+  render_cache: FALSE,
+  list_cache_contexts: ['user', 'user.permissions'],
+  constraints: ['ActivityParticipants' => []],
   base_table: 'crm_activity',
   revision_table: 'crm_activity_revision',
   admin_permission: 'administer crm',
@@ -52,6 +57,7 @@ class Activity extends RevisionableContentEntityBase implements ActivityInterfac
    * {@inheritdoc}
    */
   public static function baseFieldDefinitions(EntityTypeInterface $entity_type): array {
+    /** @var \Drupal\Core\Field\BaseFieldDefinition[] $fields */
     $fields = parent::baseFieldDefinitions($entity_type);
     $fields['subject'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Subject'))

@@ -1,0 +1,3 @@
+services:
+  Drupal\crm_activity\Hook\ActivityQueryAccessHooks:
+    arguments: ['@database', '@current_user', '@entity_type.bundle.info', '@crm.contact_access_query_alter']

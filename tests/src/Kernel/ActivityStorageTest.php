@@ -33,12 +33,16 @@ class ActivityStorageTest extends ActivityKernelTestBase {
     $activity->setNewRevision(TRUE);
     $activity->set('medium', 'email')->save();
     $this->assertNotEquals($revision, $activity->getRevisionId());
-    $this->activities->resetCache();
-    $loaded = $this->activities->load($id);
+    $this->activities()->resetCache();
+    /** @var \Drupal\crm_activity\Entity\ActivityInterface $loaded */
+    $loaded = $this->activities()->load($id);
     $this->assertEquals(0, $loaded->get('duration')->value);
     $this->assertSame('2026-11-04T01:00:00', $loaded->get('activity_date')->value);
     $this->assertCount(2, $loaded->get('assignees'));
-    $this->assertSame('phone', $this->activities->loadRevision($revision)->get('medium')->target_id);
+    /** @var \Drupal\crm_activity\Entity\ActivityInterface $historical */
+    $historical = $this->activities()->loadRevision($revision);
+    $this->assertSame('phone', $historical->get('medium')->target_id);
+    /** @var \Drupal\crm_activity\Entity\ActivityMedium $medium */
     $medium = $this->entityTypeManager->getStorage('crm_activity_medium')->load('phone');
     $this->assertTrue($medium->isUsed());
     $this->expectException(EntityStorageException::class);
@@ -58,6 +62,7 @@ class ActivityStorageTest extends ActivityKernelTestBase {
     foreach (['subject', 'targets', 'activity_date', 'duration'] as $field) {
       $this->assertContains($field, $paths);
     }
+    /** @var \Drupal\crm_activity\Entity\ActivityMedium $medium */
     $medium = $this->entityTypeManager->getStorage('crm_activity_medium')->load('fax');
     $this->assertFalse($medium->isUsed());
     $medium->delete();
