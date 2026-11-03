@@ -5,3 +5,7 @@ services:
     arguments: ['@entity_type.manager']
     tags:
       - { name: module_install.uninstall_validator }
+  Drupal\crm_activity_case\Service\TransitionRecorder:
+    arguments: ['@entity_type.manager', '@database']
+  Drupal\crm_activity_case\Hook\CaseTransitionHooks:
+    arguments: ['@Drupal\crm_activity_case\Service\TransitionRecorder']

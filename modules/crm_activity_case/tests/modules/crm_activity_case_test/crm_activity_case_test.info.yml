@@ -1,0 +1,6 @@
+name: CRM Activity Case transaction tests
+type: module
+package: Testing
+core_version_requirement: ^11.3
+dependencies:
+  - crm_activity:crm_activity_case

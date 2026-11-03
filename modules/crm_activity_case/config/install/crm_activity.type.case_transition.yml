@@ -1,0 +1,9 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - crm_activity_case
+id: case_transition
+label: 'Case transition'
+description: 'A recorded workflow transition from a saved case.'

@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - crm_activity_case
+id: case_recorded
+label: 'Recorded'
+description: 'A completed case workflow record.'
+category: completed

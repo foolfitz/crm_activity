@@ -25,6 +25,7 @@ abstract class CaseKernelTestBase extends ActivityKernelTestBase {
     $this->installSchema('comment', ['comment_entity_statistics']);
     $this->installEntitySchema('crm_case');
     $this->installEntitySchema('crm_case_activity');
+    $this->installSchema('crm_activity_case', ['crm_activity_case_transition']);
     $this->installConfig(['crm_case', 'crm_activity_case']);
     $this->entityTypeManager->getStorage('crm_case_type')->create([
       'id' => 'support',

@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Schema for committed case transition activity identities.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function crm_activity_case_schema(): array {
+  return [
+    'crm_activity_case_transition' => [
+      'description' => 'Maps each committed case log to exactly one activity.',
+      'fields' => [
+        'log_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'activity_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'case_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'revision_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      ],
+      'primary key' => ['log_id'],
+      'unique keys' => ['activity' => ['activity_id']],
+      'indexes' => ['case_revision' => ['case_id', 'revision_id']],
+    ],
+  ];
+}
