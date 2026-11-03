@@ -143,15 +143,16 @@ write access. Those transports need their own site configuration and testing.
 
 An ordinary save updates the current revision. To retain an additional version,
 call `setNewRevision(TRUE)` before saving. Revision browsing and reverting are
-not provided. The `generated` flag is reserved for future automation; the MVP
-does not generate plans or reset this flag after manual edits.
+not provided. The optional Case integration marks its transition records as
+`generated`; the base module does not generate plans or reset this flag after
+manual edits.
 
 ## Development and testing
 
 Run checks from a Drupal site containing this module and its dependencies:
 
 ```sh
-vendor/bin/phpunit -c web/core web/modules/custom/crm_activity/tests
+vendor/bin/phpunit -c web/core web/modules/custom/crm_activity
 vendor/bin/phpcs --standard=web/modules/custom/crm_activity/phpcs.xml.dist web/modules/custom/crm_activity
 cd web/modules/custom/crm_activity
 /path/to/site/vendor/bin/phpstan clear-result-cache
@@ -160,7 +161,8 @@ cd web/modules/custom/crm_activity
 
 PHPUnit needs `SIMPLETEST_DB` and `SIMPLETEST_BASE_URL`, Drupal core development
 dependencies, and a writable browser output directory. Use a dedicated test
-site. The tests exercise actual database queries, revisions, HTTP forms,
+site. Install CRM Case (the development dependency) to run the optional integration
+tests. The tests exercise actual database queries, revisions, HTTP forms,
 Navigation, Views installation orders, and participant access boundaries.
 
 The GitLab CI configuration uses Drupal's contrib templates. It is prepared for
@@ -168,10 +170,15 @@ an eventual upstream repository; no remote pipeline has been run for this local
 project. Local validation reports and the implementation specification live in
 the surrounding research workspace.
 
+## Optional case integration
+
+Enable [CRM Activity Case](modules/crm_activity_case/README.md) to link activities
+to cases and record successfully saved workflow transitions. It adds case/client
+and owner access checks, SQL filtering, case timelines, and reference retention.
+It does not modify the CRM or CRM Case source repositories. Read its access and
+uninstall policies before enabling it on existing case data.
+
 ## Future scope
 
-Case integration will be an optional `crm_activity_case` submodule. It must first
-address case/client access and the fact that CRM Case dispatches transition
-events before the caller saves the case. Plans, sequences, notifications,
-imports, and revision UI are separate future work. Existing CRM and CRM Case
-repositories are unchanged by this module.
+Plans, sequences, notifications, imports, and revision UI are separate future
+work.
