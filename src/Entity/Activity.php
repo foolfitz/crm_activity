@@ -6,6 +6,8 @@ namespace Drupal\crm_activity\Entity;
 
 use Drupal\Core\Entity\Attribute\ContentEntityType;
 use Drupal\Core\Entity\EntityChangedTrait;
+use Drupal\Core\Entity\ContentEntityDeleteForm;
+use Drupal\Core\Entity\EntityViewBuilder;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\RevisionableContentEntityBase;
 use Drupal\Core\Field\BaseFieldDefinition;
@@ -13,6 +15,9 @@ use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\crm_activity\Access\ActivityAccessControlHandler;
 use Drupal\crm_activity\Storage\ActivityStorageSchema;
+use Drupal\crm_activity\Form\ActivityForm;
+use Drupal\crm_activity\ListBuilder\ActivityListBuilder;
+use Drupal\crm_activity\Routing\ActivityHtmlRouteProvider;
 
 /**
  * Stores a CRM interaction or task, independently of cases.
@@ -26,6 +31,10 @@ use Drupal\crm_activity\Storage\ActivityStorageSchema;
   bundle_label: new TranslatableMarkup('Activity type'),
   handlers: [
     'access' => ActivityAccessControlHandler::class,
+    'view_builder' => EntityViewBuilder::class,
+    'list_builder' => ActivityListBuilder::class,
+    'form' => ['default' => ActivityForm::class, 'delete' => ContentEntityDeleteForm::class],
+    'route_provider' => ['html' => ActivityHtmlRouteProvider::class],
     'storage_schema' => ActivityStorageSchema::class,
   ],
   render_cache: FALSE,
@@ -48,6 +57,14 @@ use Drupal\crm_activity\Storage\ActivityStorageSchema;
   ],
   bundle_entity_type: 'crm_activity_type',
   field_ui_base_route: 'entity.crm_activity_type.edit_form',
+  links: [
+    'collection' => '/crm/activity',
+    'add-page' => '/crm/activity/add',
+    'add-form' => '/crm/activity/add/{crm_activity_type}',
+    'canonical' => '/crm/activity/{crm_activity}',
+    'edit-form' => '/crm/activity/{crm_activity}/edit',
+    'delete-form' => '/crm/activity/{crm_activity}/delete',
+  ],
 )]
 class Activity extends RevisionableContentEntityBase implements ActivityInterface {
 
@@ -98,8 +115,8 @@ class Activity extends RevisionableContentEntityBase implements ActivityInterfac
         ->setSetting('target_type', 'crm_contact')
         ->setCardinality($name === 'source' ? 1 : FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED)
         ->setRequired($name === 'targets')
-        ->setDisplayOptions('form', ['type' => 'entity_reference_autocomplete', 'weight' => 0])
-        ->setDisplayOptions('view', ['type' => 'entity_reference_label', 'weight' => 0]);
+        ->setDisplayOptions('form', ['type' => 'crm_activity_participant_autocomplete', 'weight' => 0])
+        ->setDisplayOptions('view', ['type' => 'crm_activity_participant_label', 'weight' => 0]);
     }
     $fields['priority'] = BaseFieldDefinition::create('list_string')
       ->setLabel(t('Priority'))

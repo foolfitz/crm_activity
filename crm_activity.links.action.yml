@@ -13,3 +13,9 @@ entity.crm_activity_medium.add_form:
   route_name: entity.crm_activity_medium.add_form
   appears_on:
     - entity.crm_activity_medium.collection
+entity.crm_activity.add_page:
+  title: 'Add activity'
+  route_name: entity.crm_activity.add_page
+  appears_on:
+    - entity.crm_activity.collection
+    - crm_activity.contact

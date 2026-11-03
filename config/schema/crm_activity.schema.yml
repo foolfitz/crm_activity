@@ -43,3 +43,10 @@ crm_activity.medium.*:
     description:
       type: text
       label: 'Description'
+
+field.widget.settings.crm_activity_participant_autocomplete:
+  type: field.widget.settings.entity_reference_autocomplete
+  label: 'Activity participant autocomplete settings'
+field.formatter.settings.crm_activity_participant_label:
+  type: field.formatter.settings.entity_reference_label
+  label: 'Activity participant label settings'

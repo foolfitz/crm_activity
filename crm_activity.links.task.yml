@@ -1,0 +1,27 @@
+entity.crm_activity.collection:
+  title: 'Activities'
+  route_name: entity.crm_activity.collection
+  parent_id: crm.admin
+  weight: 25
+entity.crm_contact.activities:
+  title: 'Activities'
+  route_name: crm_activity.contact
+  parent_id: entity.crm_contact.canonical
+  weight: 20
+entity.crm_activity.canonical:
+  title: 'View'
+  route_name: entity.crm_activity.canonical
+  base_route: entity.crm_activity.canonical
+entity.crm_activity.edit_form:
+  title: 'Edit'
+  route_name: entity.crm_activity.edit_form
+  base_route: entity.crm_activity.canonical
+entity.crm_activity.delete_form:
+  title: 'Delete'
+  route_name: entity.crm_activity.delete_form
+  base_route: entity.crm_activity.canonical
+  weight: 10
+entity.crm_activity_type.edit_form:
+  title: 'Edit'
+  route_name: entity.crm_activity_type.edit_form
+  base_route: entity.crm_activity_type.edit_form

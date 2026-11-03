@@ -1,0 +1,11 @@
+crm_activity.contact:
+  path: '/crm/contact/{crm_contact}/activity'
+  defaults:
+    _controller: '\Drupal\crm_activity\Controller\ActivityController::contactPage'
+    _title: 'Activities'
+  requirements:
+    _custom_access: '\Drupal\crm_activity\Controller\ActivityController::contactAccess'
+  options:
+    parameters:
+      crm_contact:
+        type: entity:crm_contact
