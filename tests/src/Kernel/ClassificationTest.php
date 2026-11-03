@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\crm_activity\Kernel;
 
+use Drupal\Core\Entity\EntityStorageException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -32,6 +33,19 @@ class ClassificationTest extends ActivityKernelTestBase {
     /** @var \Drupal\Core\Config\Schema\Mapping $typed */
     $typed = $this->container->get('config.typed')->createFromNameAndData('crm_activity.status.scheduled', $data);
     $this->assertCount(1, $typed->get('category')->validate());
+  }
+
+  /**
+   * Programmatic saves cannot introduce categories without defined semantics.
+   */
+  public function testInvalidCategorySave(): void {
+    $status = $this->entityTypeManager->getStorage('crm_activity_status')->create([
+      'id' => 'invalid',
+      'label' => 'Invalid',
+      'category' => 'unknown',
+    ]);
+    $this->expectException(EntityStorageException::class);
+    $status->save();
   }
 
 }

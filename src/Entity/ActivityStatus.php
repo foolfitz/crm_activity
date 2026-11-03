@@ -7,6 +7,8 @@ namespace Drupal\crm_activity\Entity;
 use Drupal\Core\Config\Entity\ConfigEntityBase;
 use Drupal\Core\Entity\Attribute\ConfigEntityType;
 use Drupal\Core\Entity\EntityDeleteForm;
+use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Entity\Routing\AdminHtmlRouteProvider;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\crm_activity\Access\ClassificationAccessControlHandler;
@@ -51,6 +53,16 @@ class ActivityStatus extends ConfigEntityBase implements ClassificationInterface
    * @var string
    */
   protected $category = 'incomplete';
+
+  /**
+   * {@inheritdoc}
+   */
+  public function preSave(EntityStorageInterface $storage): void {
+    if (!in_array($this->category, ['incomplete', 'completed', 'cancelled'], TRUE)) {
+      throw new EntityStorageException('Invalid activity status category.');
+    }
+    parent::preSave($storage);
+  }
 
   /**
    * Returns the stable status category.
