@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Drupal\Tests\crm_activity\Kernel;
 
 use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Entity\Entity\EntityFormDisplay;
+use Drupal\Core\Form\FormState;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\crm_activity\Plugin\Field\FieldWidget\ParticipantAutocompleteWidget;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -42,6 +45,7 @@ class ActivityAccessTest extends ActivityKernelTestBase {
     foreach ([[], ['view any crm activity'], ['view any crm contact'], ['administer crm activity']] as $permissions) {
       $this->assertVisible($this->createUser($permissions), []);
     }
+    $this->assertVisible($this->createUser(['view any crm activity', 'view any crm contact label']), []);
     $reader = $this->createUser(['view any crm activity', 'view any person crm contact']);
     $this->assertVisible($reader, [$visible, $meeting]);
     foreach ($hidden as $activity) {
@@ -67,6 +71,29 @@ class ActivityAccessTest extends ActivityKernelTestBase {
     $this->assertFalse($visible->get('generated')->access('edit', $editor));
     $this->assertFalse($orphan->access('view', $reader));
     $this->assertFalse($empty->access('view', $reader));
+  }
+
+  /**
+   * Requires full contact view for prepopulated participant widgets.
+   */
+  public function testParticipantWidgetDefaults(): void {
+    $contact = $this->contact();
+    $activity = $this->activity(['targets' => [$contact->id()]]);
+    $display = EntityFormDisplay::collectRenderDisplay($activity, 'default');
+    $widget = $display->getRenderer('targets');
+    $this->assertInstanceOf(ParticipantAutocompleteWidget::class, $widget);
+    $form = ['#parents' => []];
+    $label_reader = $this->createUser(['create crm activity', 'view any crm contact label']);
+    $this->setCurrentUser($label_reader);
+    $this->assertTrue($contact->access('view label'));
+    $this->assertFalse($contact->access('view'));
+    $element = $widget->form($activity->get('targets'), $form, new FormState());
+    $this->assertNull($element['widget'][0]['target_id']['#default_value']);
+
+    $this->setCurrentUser($this->createUser(['create crm activity', 'view any person crm contact']));
+    $element = $widget->form($activity->get('targets'), $form, new FormState());
+    $this->assertSame($contact->label() . ' (' . $contact->id() . ')', $element['widget'][0]['target_id']['#default_value']);
+    $this->assertFalse($element['widget'][0]['target_id']['#process_default_value']);
   }
 
   /**

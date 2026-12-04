@@ -86,7 +86,9 @@ class ActivityUiTest extends BrowserTestBase {
     $this->submitForm(['subject[0][value]' => 'Finished the call', 'status' => 'completed'], 'Save');
     $this->assertSession()->pageTextContains('Saved Finished the call.');
 
-    $limited = $this->drupalCreateUser(['access crm', 'view any crm activity']);
+    $limited = $this->drupalCreateUser([
+      'access crm', 'view any crm activity', 'create crm activity', 'view any crm contact label',
+    ]);
     $this->drupalLogin($limited);
     $this->drupalGet('crm/activity/' . $id);
     $this->assertSession()->statusCodeEquals(403);
@@ -94,6 +96,14 @@ class ActivityUiTest extends BrowserTestBase {
     $this->assertSession()->pageTextNotContains('Finished the call');
     $this->drupalGet('crm/contact/' . $person->id() . '/activity');
     $this->assertSession()->statusCodeEquals(403);
+    $this->drupalGet('crm/activity/add/task');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->fieldValueEquals('source[0][target_id]', '');
+    $autocomplete = $this->assertSession()->fieldExists('targets[0][target_id]')->getAttribute('data-autocomplete-path');
+    $this->assertNotNull($autocomplete);
+    $this->drupalGet($autocomplete, ['query' => ['q' => 'Alice']]);
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertJsonStringEqualsJsonString('[]', $this->getSession()->getPage()->getContent());
     $this->drupalLogin($user);
     $this->drupalGet('crm/activity/' . $id . '/delete');
     $this->submitForm([], 'Delete');

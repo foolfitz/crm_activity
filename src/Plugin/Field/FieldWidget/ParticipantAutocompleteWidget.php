@@ -35,6 +35,10 @@ class ParticipantAutocompleteWidget extends EntityReferenceAutocompleteWidget {
         $element['target_id']['#default_value'] = Tags::encode($contact->label() . ' (' . $contact->id() . ')');
         $element['target_id']['#process_default_value'] = FALSE;
       }
+      else {
+        // Core uses label access when processing an entity as a default value.
+        $element['target_id']['#default_value'] = NULL;
+      }
     }
     return $element;
   }
