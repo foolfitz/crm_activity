@@ -15,18 +15,29 @@ abstract class CaseKernelTestBase extends ActivityKernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['comment', 'workflows', 'crm_case', 'crm_activity_case', 'views'];
+  protected static $modules = ['workflows', 'crm_case', 'crm_activity_case', 'views'];
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->installSchema('comment', ['comment_entity_statistics']);
     $this->installEntitySchema('crm_case');
     $this->installEntitySchema('crm_case_activity');
     $this->installSchema('crm_activity_case', ['crm_activity_case_transition']);
-    $this->installConfig(['crm_case', 'crm_activity_case']);
+
+    // Optional comment fields need the contact and case tables in place.
+    $this->enableModules(['comment']);
+    $this->entityTypeManager = $this->container->get('entity_type.manager');
+    $this->state = $this->container->get('state');
+    $this->installEntitySchema('comment');
+    $this->installSchema('comment', ['comment_entity_statistics']);
+    $this->installConfig(['comment', 'crm_case', 'crm_activity_case']);
+    $schema = $this->container->get('database')->schema();
+    foreach (['crm_contact', 'crm_case'] as $entity_type) {
+      $this->assertTrue($schema->tableExists($entity_type . '__comment'));
+      $this->assertTrue($schema->tableExists($entity_type . '_revision__comment'));
+    }
     $this->entityTypeManager->getStorage('crm_case_type')->create([
       'id' => 'support',
       'label' => 'Support',
