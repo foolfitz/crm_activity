@@ -9,6 +9,7 @@ use Drupal\Core\Database\Query\AlterableInterface;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\crm\Service\ContactAccessQueryAlterInterface;
 
@@ -25,6 +26,7 @@ final class ActivityQueryAccessHooks {
     private readonly AccountProxyInterface $currentUser,
     private readonly EntityTypeBundleInfoInterface $bundleInfo,
     private readonly ContactAccessQueryAlterInterface $contactAccess,
+    private readonly RendererInterface $renderer,
   ) {}
 
   /**
@@ -35,6 +37,14 @@ final class ActivityQueryAccessHooks {
     if (!$query instanceof SelectInterface) {
       return;
     }
+
+    // Empty collections have no entity access result to carry cacheability.
+    // Bubble the query's policy for JSON:API, including its separate count.
+    if ($this->renderer->hasRenderContext()) {
+      $build = ['#cache' => ['contexts' => ['user'], 'max-age' => 0]];
+      $this->renderer->render($build);
+    }
+
     $bases = [];
     foreach ($query->getTables() as $alias => $table) {
       if ($table['table'] === 'crm_activity_revision') {
