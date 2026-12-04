@@ -6,6 +6,7 @@ namespace Drupal\crm_activity\Hook;
 
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\AlterableInterface;
+use Drupal\Core\Database\Query\ConditionInterface;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -53,7 +54,7 @@ final class ActivityQueryAccessHooks {
         return;
       }
       if ($table['table'] === 'crm_activity') {
-        $bases[] = $alias;
+        $bases[$alias] = $table['join type'] ?? NULL;
       }
     }
     if (!$bases) {
@@ -61,15 +62,25 @@ final class ActivityQueryAccessHooks {
       $query->where('1 = 0');
       return;
     }
-    foreach ($bases as $base) {
-      $this->apply($query, $base);
+    foreach ($bases as $base => $join_type) {
+      if (in_array($join_type, ['LEFT', 'LEFT OUTER'], TRUE)) {
+        // Keep unmatched rows and filter out unreadable joined activities.
+        $allowed = $query->andConditionGroup();
+        $this->apply($allowed, $base);
+        $query->condition($query->orConditionGroup()
+          ->isNull("$base.id")
+          ->condition($allowed));
+      }
+      else {
+        $this->apply($query, $base);
+      }
     }
   }
 
   /**
    * Restricts one activity table, including aliases added by relationships.
    */
-  private function apply(SelectInterface $query, string $base): void {
+  private function apply(ConditionInterface $query, string $base): void {
     if (!$this->currentUser->hasPermission('administer crm') && !$this->currentUser->hasPermission('view any crm activity')) {
       $allowed = [];
       foreach (array_keys($this->bundleInfo->getBundleInfo('crm_activity')) as $bundle) {

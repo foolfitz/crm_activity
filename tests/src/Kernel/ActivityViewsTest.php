@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\crm_activity\Kernel;
 
+use Drupal\Core\Database\Database;
 use Drupal\views\Views;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\field\Entity\FieldConfig;
@@ -138,6 +139,61 @@ class ActivityViewsTest extends ActivityKernelTestBase {
     $ids = array_map(static fn($row) => (int) $row->_entity->id(), $view->result);
     $this->assertSame($expected, $ids);
     $this->assertSame('none', $view->display_handler->getOption('cache')['type']);
+  }
+
+  /**
+   * Preserves unmatched contacts in an optional activity relationship.
+   */
+  public function testOptionalActivityRelationshipAccess(): void {
+    $unmatched = $this->contact();
+    $visible = $this->contact();
+    $hidden_only = $this->contact();
+    $private_target = $this->contact('organization');
+    $this->activity([
+      'subject' => 'Visible task',
+      'source' => $visible->id(),
+      'targets' => [$visible->id()],
+    ])->save();
+    $this->activity([
+      'type' => 'meeting',
+      'subject' => 'Visible meeting',
+      'source' => $visible->id(),
+      'targets' => [$visible->id()],
+    ])->save();
+    foreach ([$visible, $hidden_only] as $contact) {
+      $this->activity([
+        'subject' => 'Hidden task',
+        'source' => $contact->id(),
+        'targets' => [$private_target->id()],
+      ])->save();
+    }
+
+    $contact_ids = [$unmatched->id(), $visible->id(), $hidden_only->id()];
+    $unmatched_row = [(int) $unmatched->id(), NULL];
+    $task_row = [(int) $visible->id(), 'Visible task'];
+    $meeting_row = [(int) $visible->id(), 'Visible meeting'];
+    foreach ([
+      'view any crm activity' => [$unmatched_row, $task_row, $meeting_row],
+      'view any task crm activity' => [$unmatched_row, $task_row],
+      '' => [$unmatched_row],
+    ] as $permission => $expected) {
+      $permissions = ['view any person crm contact'];
+      if ($permission !== '') {
+        $permissions[] = $permission;
+      }
+      $this->setCurrentUser($this->createUser($permissions));
+      foreach (['LEFT', 'LEFT OUTER'] as $join_type) {
+        $query = Database::getConnection()->select('crm_contact', 'contact');
+        $query->addJoin($join_type, 'crm_activity', 'activity', 'activity.source = contact.id');
+        $query->addTag('crm_activity_access');
+        $query->fields('contact', ['id'])->fields('activity', ['subject']);
+        $query->condition('contact.id', $contact_ids, 'IN');
+        $query->orderBy('contact.id')->orderBy('activity.id');
+        $rows = $query->execute()->fetchAll();
+        // Existing matches with only hidden activities are filtered out.
+        $this->assertSame($expected, array_map(static fn ($row): array => [(int) $row->id, $row->subject], $rows));
+      }
+    }
   }
 
   /**
