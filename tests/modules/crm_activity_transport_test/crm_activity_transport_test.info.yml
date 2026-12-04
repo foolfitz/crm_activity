@@ -1,0 +1,7 @@
+name: CRM Activity transport tests
+description: 'Records activity saves for HTTP validation tests.'
+type: module
+package: Testing
+core_version_requirement: ^11.3
+dependencies:
+  - crm_activity:crm_activity
