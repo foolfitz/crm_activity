@@ -109,6 +109,25 @@ access, including CRM Activity's participant checks. Treat that Views setting as
 a trusted administrator operation. Revision-based Views are not exposed in this
 release.
 
+## HTTP API
+
+Core JSON:API exposes activities at `/jsonapi/crm_activity/{bundle}`. Enable
+writes in the JSON:API settings if clients need to create or update activities.
+For REST, enable core RESTful Web Services and configure the
+`entity:crm_activity` resource with the required methods, formats, and
+authentication. Both transports enforce activity permissions and require view
+access to every participant. They validate participant references on writes.
+
+The `generated` and `uid` fields are read-only over HTTP. For a new activity,
+the authenticated user's ID is recorded as the author.
+
+With the default JSON:API filter access rules, participant filters such as
+`targets.id` and `source.id` return empty collections for users without
+**Administer CRM**, even when they can read activities in the unfiltered
+collection. JSON:API activity collections use `max-age: 0`, including when
+the result is empty. This reflects changes to contact grants and mappings on
+the next request at the cost of recalculating rows and any enabled count.
+
 ## PHP API
 
 Use injected entity storage in services. The following procedural example
@@ -136,9 +155,7 @@ $activity->save();
 ```
 
 `save()` does not call `validate()` or enforce the caller's entity permissions.
-Validate and check access in custom importers and API integrations. The module
-uses standard Drupal entities; it does not add REST endpoints or enable JSON:API
-write access. Those transports need their own site configuration and testing.
+Validate and check access in custom importers and API integrations.
 
 An ordinary save updates the current revision. To retain an additional version,
 call `setNewRevision(TRUE)` before saving. Revision browsing and reverting are
@@ -161,8 +178,8 @@ cd web/modules/custom/crm_activity
 PHPUnit needs `SIMPLETEST_DB` and `SIMPLETEST_BASE_URL`, Drupal core development
 dependencies, and a writable browser output directory. Use a dedicated test
 site. Install CRM Case (the development dependency) to run the optional integration
-tests. The tests exercise actual database queries, revisions, HTTP forms,
-Navigation, Views installation orders, and participant access boundaries.
+tests. The tests exercise actual database queries, revisions, HTTP forms and
+APIs, Navigation, Views installation orders, and participant access boundaries.
 
 The GitLab CI configuration uses Drupal's contrib templates. It is prepared for
 a possible drupal.org repository; no remote pipeline has been run yet. Validation

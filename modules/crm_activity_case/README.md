@@ -59,6 +59,19 @@ removed. There is no cascading deletion. Unlinking a current activity does not
 remove references in older revisions. A trusted, deliberate maintenance process
 must handle retained records before uninstalling the integration.
 
+## HTTP API
+
+The [core HTTP integrations](../../README.md#http-api) require case view access
+for case-linked activities, including JSON:API `include=case` and the case
+relationship and related resource routes. JSON:API and REST validate the case
+link before saving changes. With the default JSON:API filter access rules,
+`filter[case.id]` returns an empty collection for users without **Administer
+CRM**. Collections of case-linked activities use CRM Activity's `max-age: 0`
+policy.
+
+The `case_transition` bundle is read-only in forms and over HTTP, including for
+CRM administrators. Save a case workflow transition to create a record.
+
 ## Transition recording
 
 Call the existing workflow API on a saved case and save **the same object** in
@@ -104,12 +117,10 @@ IDs; the activity date is the log timestamp in UTC. Targets contain the saved
 case client, the author is the log's actor, and source/assignees are empty.
 Messages use the `plain_text` text format. The `generated` flag is true.
 
-These records cannot be created, edited, or deleted through entity access
-(including forms and standard HTTP APIs); trusted storage code remains able to
-maintain them. As with Drupal entities generally, `save()` does not itself
-invoke access checks or validation. Retention of the original upstream log on an
-abandoned transition is unchanged; an internal log alone is not proof that a
-case state was successfully saved.
+Trusted storage code can maintain these records directly. As with Drupal
+entities generally, `save()` does not itself invoke access checks or validation.
+CRM Case can retain the internal log when a transition is abandoned before
+saving the case.
 
 The service provider extends the concrete CRM Case workflow manager. Sites that
 replace that service or the case form/access handlers must reconcile their
@@ -124,9 +135,9 @@ vendor/bin/phpunit -c web/core web/modules/custom/crm_activity
 ```
 
 The integration tests cover real SQL filtering, aliases, Views relationships,
-HTTP forms, Navigation, cross-user caches, grant revocation without cache-tag
-invalidation, existing activities, uninstall protection, failed saves, outer
-rollbacks, retries, state conflicts, and exact log identities.
+HTTP forms and APIs, Navigation, cross-user caches, grant revocation without
+cache-tag invalidation, existing activities, uninstall protection, failed saves,
+outer rollbacks, retries, state conflicts, and exact log identities.
 
 Plans, scheduling, sequences, notifications, and migration are separate future
 work. No CRM or CRM Case source patch is required.
