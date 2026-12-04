@@ -112,4 +112,46 @@ class CaseActivityUiTest extends BrowserTestBase {
     $this->assertSession()->statusCodeEquals(403);
   }
 
+  /**
+   * Rejects unchanged edits with an unreadable case owner.
+   */
+  public function testEditWithRestrictedOwner(): void {
+    $this->container->get('module_installer')->install(['crm_activity_participant_test']);
+    $manager = $this->container->get('entity_type.manager');
+    $manager->getStorage('crm_case_type')->create(['id' => 'support', 'label' => 'Support'])->save();
+    $contacts = $manager->getStorage('crm_contact');
+    $client = $contacts->create([
+      'type' => 'person',
+      'full_name' => ['given' => 'Case', 'family' => 'Client'],
+    ]);
+    $client->save();
+    $owner = $contacts->create(['type' => 'organization', 'name' => 'Private owner']);
+    $owner->save();
+    $cases = $manager->getStorage('crm_case');
+    $case = $cases->create([
+      'bundle' => 'support',
+      'label' => 'Owned support case',
+      'contact_id' => $client->id(),
+      'owner' => $owner->id(),
+    ]);
+    $case->save();
+    $editor = $this->drupalCreateUser([
+      'access crm', 'view any person crm contact', 'view crm case', 'edit crm case',
+      'edit records with restricted contacts for testing',
+    ]);
+    $this->assertFalse($owner->access('view', $editor));
+    $this->drupalLogin($editor);
+    $this->drupalGet($case->toUrl('edit-form'));
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->responseNotContains('Private owner');
+    $this->submitForm([], 'Save');
+
+    $cases->resetCache([$case->id()]);
+    /** @var \Drupal\crm_case\Entity\CrmCaseInterface $saved */
+    $saved = $cases->load($case->id());
+    $this->assertEquals($owner->id(), $saved->get('owner')->target_id);
+    $this->assertSession()->pageTextContains('Select an existing record you can view.');
+    $this->assertSession()->fieldValueEquals('owner[0][target_id]', '- Restricted access - (' . $owner->id() . ')');
+  }
+
 }

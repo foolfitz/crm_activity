@@ -31,14 +31,10 @@ class ParticipantAutocompleteWidget extends EntityReferenceAutocompleteWidget {
     if ($contact) {
       $access = $contact->access('view', NULL, TRUE);
       CacheableMetadata::createFromObject($access)->addCacheableDependency($contact)->applyTo($element);
-      if ($access->isAllowed()) {
-        $element['target_id']['#default_value'] = Tags::encode($contact->label() . ' (' . $contact->id() . ')');
-        $element['target_id']['#process_default_value'] = FALSE;
-      }
-      else {
-        // Core uses label access when processing an entity as a default value.
-        $element['target_id']['#default_value'] = NULL;
-      }
+      // Keep the reference in the submitted value so validation can check it.
+      $label = $access->isAllowed() ? $contact->label() : $this->t('- Restricted access -');
+      $element['target_id']['#default_value'] = Tags::encode($label . ' (' . $contact->id() . ')');
+      $element['target_id']['#process_default_value'] = FALSE;
     }
     return $element;
   }

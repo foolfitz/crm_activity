@@ -1,0 +1,7 @@
+name: CRM Activity participant tests
+description: 'Grants edit access for testing validation of restricted participants.'
+type: module
+package: Testing
+core_version_requirement: ^11.3
+dependencies:
+  - crm_activity:crm_activity

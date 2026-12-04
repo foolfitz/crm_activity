@@ -112,6 +112,49 @@ class ActivityUiTest extends BrowserTestBase {
   }
 
   /**
+   * Rejects unchanged edits with an unreadable optional assignee.
+   */
+  public function testEditWithRestrictedAssignee(): void {
+    $this->container->get('module_installer')->install(['crm_activity_participant_test']);
+    $manager = $this->container->get('entity_type.manager');
+    $contacts = $manager->getStorage('crm_contact');
+    $target = $contacts->create([
+      'type' => 'person',
+      'full_name' => ['given' => 'Activity', 'family' => 'Target'],
+    ]);
+    $target->save();
+    $assignee = $contacts->create(['type' => 'organization', 'name' => 'Private assignee']);
+    $assignee->save();
+    $activities = $manager->getStorage('crm_activity');
+    $activity = $activities->create([
+      'type' => 'task',
+      'subject' => 'Assigned activity',
+      'activity_date' => '2026-11-04T09:00:00',
+      'status' => 'scheduled',
+      'targets' => [$target->id()],
+      'assignees' => [$assignee->id()],
+    ]);
+    $activity->save();
+    $editor = $this->drupalCreateUser([
+      'access crm', 'view any person crm contact', 'edit any crm activity',
+      'edit records with restricted contacts for testing',
+    ]);
+    $this->assertFalse($assignee->access('view', $editor));
+    $this->drupalLogin($editor);
+    $this->drupalGet($activity->toUrl('edit-form'));
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->responseNotContains('Private assignee');
+    $this->submitForm([], 'Save');
+
+    $activities->resetCache([$activity->id()]);
+    /** @var \Drupal\crm_activity\Entity\ActivityInterface $saved */
+    $saved = $activities->load($activity->id());
+    $this->assertEquals($assignee->id(), $saved->get('assignees')->target_id);
+    $this->assertSession()->pageTextContains('Select an existing contact you can view.');
+    $this->assertSession()->fieldValueEquals('assignees[0][target_id]', '- Restricted access - (' . $assignee->id() . ')');
+  }
+
+  /**
    * Tests classification forms and field UI integration.
    */
   public function testClassificationForms(): void {

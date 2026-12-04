@@ -83,12 +83,19 @@ class ActivityAccessTest extends ActivityKernelTestBase {
     $widget = $display->getRenderer('targets');
     $this->assertInstanceOf(ParticipantAutocompleteWidget::class, $widget);
     $form = ['#parents' => []];
-    $label_reader = $this->createUser(['create crm activity', 'view any crm contact label']);
-    $this->setCurrentUser($label_reader);
-    $this->assertTrue($contact->access('view label'));
-    $this->assertFalse($contact->access('view'));
-    $element = $widget->form($activity->get('targets'), $form, new FormState());
-    $this->assertNull($element['widget'][0]['target_id']['#default_value']);
+    foreach ([TRUE, FALSE] as $label_access) {
+      $permissions = ['create crm activity'];
+      if ($label_access) {
+        $permissions[] = 'view any crm contact label';
+      }
+      $this->setCurrentUser($this->createUser($permissions));
+      $this->assertSame($label_access, $contact->access('view label'));
+      $this->assertFalse($contact->access('view'));
+      $element = $widget->form($activity->get('targets'), $form, new FormState());
+      $input = $element['widget'][0]['target_id'];
+      $this->assertSame('- Restricted access - (' . $contact->id() . ')', $input['#default_value']);
+      $this->assertFalse($input['#process_default_value']);
+    }
 
     $this->setCurrentUser($this->createUser(['create crm activity', 'view any person crm contact']));
     $element = $widget->form($activity->get('targets'), $form, new FormState());
