@@ -2,9 +2,8 @@
 
 CRM Activity records interactions and tasks involving Drupal CRM contacts.
 A scheduled activity is a task; a completed activity is interaction history.
-This experimental project is developed independently while its upstream proposal
-is under discussion. It does not require CRM Case and has no connection to the
-ActivityPub protocol.
+This is an experimental project maintained independently of the CRM project. It
+does not require CRM Case and has no connection to the ActivityPub protocol.
 
 Requirements: Drupal 11.3 or later in the Drupal 11 series, PHP 8.3, and
 CRM 1.0.0-beta14 or later. Drupal 12 support has not been verified.
@@ -166,9 +165,8 @@ tests. The tests exercise actual database queries, revisions, HTTP forms,
 Navigation, Views installation orders, and participant access boundaries.
 
 The GitLab CI configuration uses Drupal's contrib templates. It is prepared for
-an eventual upstream repository; no remote pipeline has been run for this local
-project. Local validation reports and the implementation specification live in
-the surrounding research workspace.
+a possible drupal.org repository; no remote pipeline has been run yet. Validation
+reports and the implementation specification are kept outside this repository.
 
 ## Optional case integration
 
@@ -177,6 +175,13 @@ to cases and record successfully saved workflow transitions. It adds case/client
 and owner access checks, SQL filtering, case timelines, and reference retention.
 It does not modify the CRM or CRM Case source repositories. Read its access and
 uninstall policies before enabling it on existing case data.
+
+## AI assistance
+
+This project is developed with substantial help from AI coding assistants,
+including OpenAI Codex and Anthropic Claude Code. They generated most of the
+code, tests, and documentation under the maintainer's direction. Changes are
+checked with the automated tests, PHPCS, and PHPStan described above.
 
 ## Future scope
 
