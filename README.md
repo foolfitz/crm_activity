@@ -127,6 +127,9 @@ With the default JSON:API filter access rules, participant filters such as
 collection. JSON:API activity collections use `max-age: 0`, including when
 the result is empty. This reflects changes to contact grants and mappings on
 the next request at the cost of recalculating rows and any enabled count.
+Dynamic Page Cache honors that max-age; core's Internal Page Cache for
+anonymous requests does not. Do not grant activity and contact view
+permissions to anonymous users while Internal Page Cache is enabled.
 
 ## PHP API
 
