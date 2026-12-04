@@ -63,7 +63,8 @@ class StatusCategory extends InOperator {
    * {@inheritdoc}
    */
   public function getCacheTags(): array {
-    return array_merge(parent::getCacheTags(), ['crm_activity_status_list']);
+    $tags = $this->entityTypeManager->getDefinition('crm_activity_status')->getListCacheTags();
+    return array_merge(parent::getCacheTags(), $tags);
   }
 
 }

@@ -23,7 +23,7 @@ class ActivityController extends ControllerBase {
       $permissions[] = "view any {$type->id()} crm activity";
     }
     return AccessResult::allowedIfHasPermissions($account, $permissions, 'OR')
-      ->addCacheTags(['crm_activity_type_list']);
+      ->addCacheTags($this->entityTypeManager()->getDefinition('crm_activity_type')->getListCacheTags());
   }
 
   /**
